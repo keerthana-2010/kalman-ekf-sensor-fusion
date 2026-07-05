@@ -7,7 +7,7 @@ camera_noise_std = 1.5
 lidar_range_noise = 0.3
 lidar_bearing_noise = 0.05
 
-# ── GROUND TRUTH (2D motion) ───────────────────────────────────
+# GROUND TRUTH (2D motion) 
 dt = 0.1
 timesteps = 100
 true_vx = 2.0  # velocity in x
@@ -16,13 +16,13 @@ true_vy = 0.5  # slight drift in y
 true_x = np.array([true_vx * dt * i for i in range(timesteps)])
 true_y = np.array([true_vy * dt * i for i in range(timesteps)])
 
-# ── SENSOR 1: CAMERA ──────────────────────────────────────────
+# SENSOR 1: CAMERA 
 # Measures x,y position directly (linear)
 cam_noise = 1.5
 cam_x = true_x + np.random.normal(0, cam_noise, timesteps)
 cam_y = true_y + np.random.normal(0, cam_noise, timesteps)
 
-# ── SENSOR 2: LIDAR ───────────────────────────────────────────
+# SENSOR 2: LIDAR
 # Measures RANGE and BEARING (nonlinear) — this is what makes it EKF
 lidar_range_noise = 0.3
 lidar_bearing_noise = 0.05
@@ -44,7 +44,7 @@ print("Camera step 10: x={}, y={}".format(
     round(cam_x[10],3), round(cam_y[10],3)))
 print("LiDAR range step 10:", round(lidar_range[10],3))
 print("LiDAR bearing step 10:", round(lidar_bearing[10],3))
-# ── EKF STATE INITIALISATION ──────────────────────────────────
+# EKF STATE INITIALISATION 
 # State vector [x, y, vx, vy]
 x_est = np.array([[0.0],   # x position
                   [0.0],   # y position
@@ -76,14 +76,14 @@ R_lidar = np.array([[lidar_range_noise**2, 0],
 
 estimates_x = []
 estimates_y = []
-# ── EKF PREDICT AND UPDATE LOOP ───────────────────────────────
+# ── EKF PREDICT AND UPDATE LOOP 
 for i in range(timesteps):
 
-    # ── PREDICT ───────────────────────────────────────────────
+    # PREDICT 
     x_est = F @ x_est
     P = F @ P @ F.T + Q
 
-    # ── UPDATE WITH CAMERA (linear) ───────────────────────────
+    # UPDATE WITH CAMERA (linear)
     z_cam = np.array([[cam_x[i]], [cam_y[i]]])
     y_cam = z_cam - H_cam @ x_est
     S_cam = H_cam @ P @ H_cam.T + R_cam
@@ -91,7 +91,7 @@ for i in range(timesteps):
     x_est = x_est + K_cam @ y_cam
     P = (np.eye(4) - K_cam @ H_cam) @ P
 
-    # ── UPDATE WITH LIDAR (nonlinear — true EKF part) ─────────
+    # UPDATE WITH LIDAR (nonlinear — true EKF part) 
     px, py = x_est[0,0], x_est[1,0]
     
     # Nonlinear measurement function h(x)
@@ -120,7 +120,7 @@ estimates_x = np.array(estimates_x)
 estimates_y = np.array(estimates_y)
 print("EKF done. First 5 x estimates:", estimates_x[:5].round(3))
 
-# ── PLOT ──────────────────────────────────────────────────────
+# PLOT 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
 
 # left plot: camera sensor vs EKF
